@@ -1,8 +1,19 @@
 # XYC Robot
 
-一个连接双臂、四路相机、底盘和升降机构的机器人平台。电脑负责主臂读取、键盘、数据保存和模型运行，树莓派负责 ROS 2 Jazzy 与实机驱动。支持 Windows / Linux 电脑，训练可移到云 GPU。
+XYC Robot 是一套面向实机和仿真的机器人学习框架，已接入 **ACT 和 π0.5**。遥操、数据采集、训练、回放和推理共用观测与动作格式，实机部署共用底层控制和故障停车。算法通过适配器接入，可以保留各自的预处理和推理方式。
 
-遥操、数据回放和模型推理共用双臂协调器、电机节点、速度参数与故障停车。ACT 和 π0.5 都已接入统一的训练和推理框架。
+Linux 电脑用一个 `xyc` Conda 环境运行遥操、采集、训练和仿真。Windows 可用 Python 环境运行遥操、采集和回放。树莓派端使用 ROS 2 Jazzy 连接双臂、四路相机、底盘和升降。
+
+[安装与构建](#安装与构建) · [训练与推理](docs/learning.md) · [Gazebo 与 MuJoCo](docs/linux.md#gazebo)
+
+## 实机演示
+
+| 七巧板 | 地面物品拾取 | 白板操作 |
+| --- | --- | --- |
+| **π0.5 + RLToken** | **OpenWAM** | **OpenWAM** |
+| [![七巧板演示](docs/demos/pi05-rltoken-tangram.jpg)](docs/demos/pi05-rltoken-tangram.mp4) | [![地面物品拾取演示](docs/demos/openwam-floor-pickup.jpg)](docs/demos/openwam-floor-pickup.mp4) | [![白板操作演示](docs/demos/openwam-whiteboard.jpg)](docs/demos/openwam-whiteboard.mp4) |
+
+点击封面查看对应的静音视频。OpenWAM 是后续计划接入 XYC 的算法。
 
 ## 代码结构
 
@@ -31,7 +42,13 @@ src/xyc/
   assets.py                标定版本计算
   io.py                    原子 JSON 保存、内容哈希
   paths.py / terminal.py / locking.py
+src/xyc_sim/
+  common/                  共用场景、任务、采集和推理流程
+  gazebo/                  Gazebo 后端
+  mujoco/                  MuJoCo 后端
 ros_ws/src/
+  xyc_description/         机器人 URDF 和网格
+  xyc_gazebo/              Gazebo 的 ROS 启动与配置
   xyc_interfaces/          ROS 消息和服务
   xyc_camera/              图像采集节点、浏览器预览
   xyc_hardware/            电机节点、控制协调、底盘/升降与保护
@@ -42,6 +59,7 @@ config/
   leader_calibration/     主臂标定资产
   train/act.yaml           ACT 训练配置
   train/pi05.yaml          π0.5 全参微调配置
+  train/pi05_fsdp2.yaml    π0.5 多卡训练配置
 tools/                     三个薄脚本入口，共用已安装的实现
 ```
 
@@ -66,7 +84,7 @@ export XYC_ROBOT_CONFIG=/绝对路径/robot.yaml
 
 ## 安装与构建
 
-Linux 电脑使用一个 `xyc` Conda 环境运行遥操、采集、回放、ACT、π0.5 和 Gazebo。安装和构建步骤见 [Linux 电脑安装](docs/linux.md#环境)。
+Linux 电脑从 `environment.yml` 创建 `xyc`，然后按用途安装模型和仿真依赖。跟着 [Linux 电脑安装](docs/linux.md#环境) 即可用同一个环境运行遥操、采集、回放、ACT、π0.5、Gazebo 和 MuJoCo。
 
 Windows 电脑只用遥操、采集和回放时，在项目根目录安装：
 
