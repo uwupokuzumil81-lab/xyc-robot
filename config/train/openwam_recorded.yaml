@@ -1,0 +1,16 @@
+policy: openwam
+dataset: data/datasets/xyc/three_cube_stack_language_v1
+output_dir: outputs/train/openwam_recorded
+cameras: [forward, wrist_left, wrist_right]
+model:
+  pretrained: data/weights/pretrained/openwam/checkpoint_step_154000.safetensors
+  assets_path: data/weights/pretrained/openwam/tokenizer/google/umt5-xxl
+  action_representation: recorded
+  n_action_steps: 10
+steps: 10000
+batch_size: 1
+learning_rate: 0.0001
+grad_clip_norm: 1.0
+save_every: 1000
+eval_every: 1000
+device: cuda

@@ -33,8 +33,8 @@ def deploy(checkpoint, *, host='localhost', port=robot_profile().ports['motion']
         raise ValueError('Choose keyboard or teleop preparation; --auto-start skips preparation')
     adapter, manifest, path = load_checkpoint(checkpoint, device=device, selection=checkpoint_selection)
     schema = adapter.schema
-    if tuple(schema.cameras) != CAMERAS:
-        raise ValueError('Live deployment requires forward, chest, wrist_left and wrist_right cameras')
+    if not set(schema.cameras).issubset(CAMERAS):
+        raise ValueError('The checkpoint requests cameras that are not available on the robot')
     live_preprocessor = getattr(adapter, 'live_batch', None)
     if live_preprocessor is None:
         raise ValueError(f'{manifest["policy"]} does not implement live observation preprocessing')
@@ -71,7 +71,7 @@ def deploy(checkpoint, *, host='localhost', port=robot_profile().ports['motion']
             print(f'实时推理记录：{recorder.path}', flush=True)
         strategy_options = {'action_steps': action_steps} if action_steps is not None else None
         runner = PolicyRunner(adapter, strategy=strategy, strategy_options=strategy_options, recorder=recorder)
-        cameras = LiveCameraClient(camera_url or f"http://localhost:{robot_profile().ports['data']}", schema.cameras)
+        cameras = LiveCameraClient(camera_url or f"http://localhost:{robot_profile().ports['data']}", CAMERAS)
         sink = RobotControlSink(host, port)
         observations = LiveObservationClient(cameras, sink, calibration_ids)
         executor = PolicyExecutor(runner, sink)
@@ -148,7 +148,7 @@ def deploy(checkpoint, *, host='localhost', port=robot_profile().ports['motion']
                 else:
                     print(f'模型预热完成（{latency:.3f}s），预热动作未下发。', flush=True)
                 continue
-            videos = observation['images'] if record_video else None
+            videos = {name: observation['images'][name] for name in schema.cameras} if record_video else None
             result = executor.step(batch, observation=provenance, video_frames=videos,
                                    deadline=tick_started + COMMAND_VALIDITY_S,
                                    allow_dispatch=allow_action if console is not None else None)

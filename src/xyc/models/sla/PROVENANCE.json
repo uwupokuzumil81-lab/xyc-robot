@@ -1,0 +1,7 @@
+{
+  "repository": "https://github.com/OpenHelix-Team/Spatial-Forcing",
+  "revision": "db09d6141f58b113261aaba840a835df5883c2cc",
+  "checkpoint": "https://huggingface.co/haofuly/SLA_base",
+  "conversion_script": "SLA/examples/convert_jax_model_to_pytorch.py",
+  "implementation": "The exported action network uses the local pi05 architecture. No upstream teacher code is vendored."
+}

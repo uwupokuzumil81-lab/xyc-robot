@@ -27,10 +27,10 @@ def load_sim_policy(checkpoint, *, device, checkpoint_selection, steps, strategy
     schema, assets = adapter.schema, manifest['robot_assets']
     if assets.get('source') not in SIMULATION_SOURCES:
         raise ValueError(f'Expected a checkpoint from simulation backends: {", ".join(SIMULATION_SOURCES)}')
-    if (tuple(schema.cameras) != CAMERAS or tuple(schema.state_names) != STATE_NAMES
+    if (not set(schema.cameras).issubset(CAMERAS) or tuple(schema.state_names) != STATE_NAMES
             or tuple(schema.state_units) != STATE_UNITS or tuple(schema.action_names) != ACTION_NAMES
             or tuple(schema.action_units) != ACTION_UNITS or schema.fps not in range(1, 31)):
-        raise ValueError('Simulation deployment requires the four cameras and a canonical 18-D schema at 1..30 FPS')
+        raise ValueError('Simulation deployment requires known robot cameras and a canonical 18-D schema at 1..30 FPS')
     check_mobile_action_scale(assets)
     if adapter.sample_spec(manifest['model_config'], schema).include_task and not (task and task.strip()):
         raise ValueError('This policy requires --task for live inference')

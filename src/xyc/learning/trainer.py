@@ -169,8 +169,10 @@ def _train(config, parallel, *, resume, progress):
                                      mmap=parallel.sharded)
             start, best_metric = manifest['step'], saved_state['best_metric']
         else:
-            statistics = metadata.statistics(train_ids, factory.statistics_spec(config.model, metadata.schema))
             options = config.model
+            fit_statistics = getattr(factory, 'fit_statistics', None)
+            statistics = (fit_statistics(options, metadata, train_ids) if fit_statistics is not None
+                          else metadata.statistics(train_ids, factory.statistics_spec(options, metadata.schema)))
             if parallel.sharded and hasattr(factory, 'fsdp2_options'):
                 options = factory.fsdp2_options(options)
             adapter = make_policy(config.policy, model_config=options, schema=metadata.schema,

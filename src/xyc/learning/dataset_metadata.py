@@ -158,14 +158,17 @@ class DatasetMetadata:
             raise ValueError('Dataset task must be nonempty text')
         return text
 
-    def statistics(self, episodes, spec):
+    def statistics(self, episodes, spec, *, transform=None):
         """Compute only adapter-requested statistics, using training episodes only."""
         from copy import deepcopy
         result = deepcopy(spec.constants)
+        numeric = [self.numeric(i) for i in episodes]
+        if transform is not None:
+            numeric = [transform(record) for record in numeric]
         for key, methods in spec.features.items():
             if key not in (OBS_STATE, ACTION):
                 raise ValueError('Unsupported numeric statistics feature: ' + key)
-            values = np.concatenate([self.numeric(i)[key].astype(np.float64) for i in episodes])
+            values = np.concatenate([record[key].astype(np.float64) for record in numeric])
             reducers = {'mean': lambda: values.mean(0), 'std': lambda: values.std(0),
                         'min': lambda: values.min(0), 'max': lambda: values.max(0),
                         'q01': lambda: np.quantile(values, .01, axis=0),

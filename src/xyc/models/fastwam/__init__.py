@@ -1,0 +1,1 @@
+"""Local fastwam model implementation."""

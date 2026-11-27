@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/AlohaMini/Alohamini_software",
+  "revision": "cc2396005be26d2bf42084feb5cdf52c58c0d0c1",
+  "path": "src/alohamini/policies/fastwam",
+  "license": "Apache-2.0",
+  "upstream": "https://github.com/yuantianyuan01/FastWAM",
+  "checkpoint": "https://huggingface.co/lerobot/fastwam_base",
+  "checkpoint_revision": "0a868ec1dcf6ff00bcdfa9b7196d6e211ed7e616"
+}

@@ -1,0 +1,16 @@
+policy: smolvla
+dataset: data/datasets/xyc/three_cube_stack_language_v1
+output_dir: outputs/train/smolvla
+cameras: [forward, chest, wrist_left, wrist_right]
+model:
+  pretrained: data/weights/pretrained/smolvla_base
+  vlm_model_name: data/weights/pretrained/smolvlm2
+  pad_language_to: max_length
+  n_action_steps: 10
+steps: 10000
+batch_size: 4
+learning_rate: 0.0001
+grad_clip_norm: 10.0
+save_every: 1000
+eval_every: 1000
+device: cuda

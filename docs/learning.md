@@ -1,9 +1,6 @@
-# ACT 和 π0.5 的训练、保存与推理
+# 模型训练、保存与推理
 
-当前已完成模型侧的闭环：现有 LeRobot v3 数据 → 四路图像与18维状态 → ACT训练 → 平台checkpoint → 重载 → 50×18动作预测。
-正式长训练尚未启动；测试权重仅验证计算流程。`learning.py deploy` 已通过公共运行时和回放控制后端接到同一套18维实机控制，
-但还没有用有效训练权重完成实机策略验证；它当前是电脑/GPU进程经本机转发控制ROS后端，不是树莓派内的独立ROS策略节点。
-云服务器推理传输也尚未实现，不能把离线测试权重当成已经能完成任务的模型。
+项目使用统一的 LeRobot v3 数据、训练、checkpoint 和推理入口。适配器负责模型所需的输入和动作转换。部署进程在电脑上运行，可选择树莓派上的 ROS 控制后端或本地仿真后端。缩小架构的测试权重用于验证这条流程。
 
 ## 哪些统一，哪些由模型决定
 
@@ -108,6 +105,65 @@ python code/tools/learning.py deploy --checkpoint "$PWD/weights/pi05/run_001" \
 是 RTC 的常规重规划间隔，默认 10 个控制步。剩余动作不足以覆盖估计延迟时会提前重规划。
 后台预测报错、旧块耗尽且新块未就绪，或动作块超出自身预测时域时，走现有安全停车。每条命令
 仍校验新鲜反馈和 250 ms 的有效期。RTC 使用现有 π0.5 checkpoint 的推理时引导，可用 `--strategy sync_chunk` 选择同步方式。
+
+## OpenWAM、SmolVLA、FastWAM 和 SLA
+
+加载 LeRobot v3 后，适配器决定相机、图像或视频窗口、归一化和模型损失。公共训练器负责优化、验证和 checkpoint。推理恢复对应适配器，输出统一的 18 维动作，交给原有实机、Gazebo 或 MuJoCo 执行入口。
+
+| 训练配置 | 模型输入与监督 | XYC 动作映射 |
+| --- | --- | --- |
+| `openwam.yaml` | 前方和双腕图像。训练同时监督未来视频和动作，推理从当前图像开始联合去噪 | 保留官方 80 维动作头。仿真用 URDF 将双臂关节位置转成末端位姿，推理时再换回 XYC 的 18 维命令 |
+| `fastwam.yaml` | 前方和左腕图像。训练同时预测未来视频和动作，推理使用动作分支 | 训练 XYC 状态投影和 18 维动作头，保留预训练的视频和动作专家 |
+| `smolvla.yaml` | 当前图像、状态和任务文本，由 SmolVLM 与动作专家处理 | 模型内部补到 32 维。前 18 维训练 XYC 动作，输出时裁掉填充维度 |
+| `sla.yaml` | SLA 基座里的 π0.5 动作网络、当前图像、状态和任务文本 | 沿用 π0.5 的补维、分位数归一化和 RTC。这里使用普通动作监督微调，SLA 原论文的 OmniVGGT 对齐训练由上游实现 |
+
+前 14 维依旧是双臂位置，后 4 维是升降、前后、横移、旋转的方向命令。模型输出经公共执行器映射到机器人速度和限位。OpenWAM、FastWAM 和 SmolVLA 使用同步动作块策略。
+
+在项目根目录和原有 `xyc` 环境中安装模型依赖。
+
+```bash
+conda activate xyc
+python -m pip install -e '.[openwam,fastwam,smolvla,sla]'
+```
+
+正式训练前在对应 YAML 的 `model` 中填写本地资产路径。需要换目录部署时可用绝对路径。
+
+- **OpenWAM** 的 `pretrained` 指向 `checkpoint_step_154000.safetensors`，`assets_path` 指向同仓库的 `tokenizer/google/umt5-xxl`。原生模式完整加载 80 维状态投影和动作头。旧 18 维 AlohaMini 权重可用 `openwam_recorded.yaml` 初始化共享主干。[OpenWAM 基座](https://huggingface.co/OpenWAM/OpenWAM-Alpha-Pretrain-Foundation-Model)
+- **FastWAM** 的 `pretrained` 指向基座的 `model.safetensors`。另外指定 Wan 2.2 Diffusers 本地目录（含 `vae/`、`text_encoder/`）和 UMT5 tokenizer 目录。冻结的 VAE 和文本编码器在重载 checkpoint 时也要能找到。[FastWAM 基座](https://huggingface.co/lerobot/fastwam_base) · [Wan 2.2 Diffusers](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B-Diffusers) · [UMT5](https://huggingface.co/google/umt5-xxl)
+- **SmolVLA** 的 `pretrained` 指向包含 `config.json` 和 `model.safetensors` 的基座目录，`vlm_model_name` 指向本地 SmolVLM2 配置和 tokenizer 目录。[SmolVLA 基座](https://huggingface.co/lerobot/smolvla_base) · [SmolVLM2](https://huggingface.co/HuggingFaceTB/SmolVLM2-500M-Video-Instruct)
+- **SLA** 发布的是 JAX 权重。用上游 `SLA/examples/convert_jax_model_to_pytorch.py` 导出 π0.5 架构的权重，再把输出目录填进 `pretrained`。tokenizer 与 π0.5 相同。[SLA 基座](https://huggingface.co/haofuly/SLA_base) · [转换脚本](https://github.com/OpenHelix-Team/Spatial-Forcing/blob/db09d6141f58b113261aaba840a835df5883c2cc/SLA/examples/convert_jax_model_to_pytorch.py)
+
+### OpenWAM α80 槽位
+
+`openwam.yaml` 默认用 α80。用现有 Gazebo 或 MuJoCo 数据集训练时，适配器从 URDF 计算以 `vertical_link` 为参考的两个夹爪末端位姿，把状态和示教动作按各自槽位写进 80 维。以下使用从 0 开始的下标。
+
+| 槽位 | 内容 |
+| --- | --- |
+| 0–8、34–42 | 左右末端的 xyz 和旋转矩阵的前两列 |
+| 9、43 | 左右夹爪，-1 全闭，+1 全开 |
+| 68–70 | XYC 扩展。底盘前后、横移和旋转，状态用固定速度单位，动作使用三值命令 |
+| 71、72 | XYC 扩展。71 放升降方向动作，72 放观测中的升降高度 |
+
+未使用的槽屏蔽动作监督。位置归一化只从训练回合拟合，旋转和夹爪按原有范围。推理取出两组末端位姿，以机器人观测中的关节位置为逆解起点，得到 14 个双臂目标位置，再取出 4 个移动命令。超出可解范围的目标由公共执行流程报错停车。原生模式已使用仿真坐标，实机的关节到 TCP 标定需独立验证。[OpenWAM 官方槽位定义](https://github.com/OpenWAM-Official/OpenWAM/blob/main/assets/openwam_usage_docs/openwam-alpha-finetuning.md#the-%CE%B1-action-and-preprocessing-contract)
+
+```bash
+python tools/learning.py train --config config/train/openwam.yaml
+```
+
+`openwam_recorded.yaml` 是直接学习 18 维位置和方向命令的选择，也用于 `smoke` 命令。α80 的测试使用示教中可达的末端位姿验证逆解。训练初期的任意位姿预测可能超出机械臂工作范围。
+
+下面用 SmolVLA 举例。把 `policy` 改成 `fastwam`、`sla` 或 `openwam_recorded` 就可以使用相应配置。两步测试使用缩小架构，正式训练读取配置里的基座。
+
+```bash
+policy=smolvla
+dataset="$PWD/data/datasets/xyc/three_cube_stack_language_v1"
+
+python tools/learning.py smoke --config "config/train/$policy.yaml" --dataset "$dataset"
+python tools/learning.py train --config "config/train/$policy.yaml" --dataset "$dataset" \
+  --output "$PWD/outputs/train/$policy/run_001"
+python tools/learning.py infer --checkpoint "$PWD/outputs/train/$policy/run_001" \
+  --dataset "$dataset" --episode 0 --device cuda
+```
 
 ## 云 GPU 安装和启动
 

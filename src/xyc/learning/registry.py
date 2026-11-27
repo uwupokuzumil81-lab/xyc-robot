@@ -6,6 +6,10 @@ from importlib import import_module
 POLICIES = {
     'act': ('xyc.models.act.adapter', 'ACTAdapter'),
     'pi05': ('xyc.models.pi05.adapter', 'PI05Adapter'),
+    'openwam': ('xyc.models.openwam.adapter', 'OpenWAMAdapter'),
+    'smolvla': ('xyc.models.smolvla.adapter', 'SmolVLAAdapter'),
+    'fastwam': ('xyc.models.fastwam.adapter', 'FastWAMAdapter'),
+    'sla': ('xyc.models.sla.adapter', 'SLAAdapter'),
 }
 
 

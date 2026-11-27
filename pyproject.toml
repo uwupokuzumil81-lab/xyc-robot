@@ -20,6 +20,11 @@ act = ["xyc-robot[data,teleop]", "torch==2.7.1", "torchvision==0.22.1",
 pi05 = ["xyc-robot[data,teleop]", "torch==2.7.1", "torchvision==0.22.1",
         "transformers==5.3.0", "huggingface-hub>=1,<2", "safetensors>=0.8,<1"]
 
+smolvla = ["xyc-robot[pi05]"]
+openwam = ["xyc-robot[pi05]", "einops==0.8.1", "ftfy>=6,<7", "omegaconf>=2.3,<3", "sentencepiece>=0.2,<1"]
+fastwam = ["xyc-robot[pi05]", "diffusers>=0.35,<1", "einops==0.8.1", "sentencepiece>=0.2,<1"]
+sla = ["xyc-robot[pi05]"]
+
 [project.scripts]
 xyc-learning = "xyc.learning.cli:main"
 xyc-teleop = "xyc.teleop.cli:main"
@@ -32,6 +37,13 @@ where = ["src"]
 [tool.setuptools.package-data]
 "xyc.models.act" = ["LICENSE", "PROVENANCE.json"]
 "xyc.models.pi05" = ["LICENSE", "PROVENANCE.json"]
+"xyc.models.openwam" = [
+    "LICENSE", "LICENSE.openwam", "PROVENANCE.json", "SOURCE.json",
+    "licenses/*/LICENSE", "licenses/*/NOTICE",
+]
+"xyc.models.fastwam" = ["LICENSE", "PROVENANCE.json"]
+"xyc.models.smolvla" = ["LICENSE", "PROVENANCE.json"]
+"xyc.models.sla" = ["PROVENANCE.json"]
 
 "xyc.robot" = ["profile.yaml"]
 "xyc_sim.common" = [

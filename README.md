@@ -1,14 +1,12 @@
 # XYC Robot
 
-XYC Robot 是一套面向实机和仿真的机器人学习框架，已接入 **ACT 和 π0.5**。遥操、数据采集、训练、回放和推理共用观测与动作格式，实机部署共用底层控制和故障停车。算法通过适配器接入，可以保留各自的预处理和推理方式。
+XYC Robot 是一套面向实机和仿真的开源机器人学习框架。遥操、数据采集、训练、回放和推理共用观测与动作格式，实机部署共用底层控制和故障停车。算法通过适配器接入，可以保留各自的预处理和推理方式。
 
 Linux 电脑用一个 `xyc` Conda 环境运行遥操、采集、训练和仿真。Windows 可用 Python 环境运行遥操、采集和回放。树莓派端使用 ROS 2 Jazzy 连接双臂、四路相机、底盘和升降。
 
 [安装与构建](#安装与构建) · [训练与推理](docs/learning.md) · [Gazebo 与 MuJoCo](docs/linux.md#gazebo)
 
 ## 实机演示
-
-三段实机演示均已去掉音轨。OpenWAM 是后续计划接入 XYC 的算法。
 
 ### 七巧板 · π0.5 + RLToken
 
@@ -50,6 +48,7 @@ src/xyc/
   learning/                数据读取、模型注册、训练、checkpoint和入口
   models/act/              ACT 模型、配置和适配器
   models/pi05/             π0.5 模型源码、预处理、RTC 引导和适配器
+  models/{openwam,fastwam,smolvla,sla}/  各模型的适配器及专用实现
   runtime/                 推理调度、人工准备、执行与评估记录
   images.py                原始 RGB 解码和显式图像变换工具
   assets.py                标定版本计算
@@ -180,7 +179,7 @@ python tools/teleop_stream.py leader --side both --keyboard --record --record-sc
 
 ## 模型与回放
 
-ACT 和 π0.5 的模型源码都在本仓库，共用训练、checkpoint、离线推理和实机部署入口。完整安装与命令见 [docs/learning.md](docs/learning.md)。
+ACT、π0.5、OpenWAM、SmolVLA、FastWAM 和 SLA 权重微调共用训练、checkpoint、离线推理和部署入口。各模型的坐标、权重准备和命令见 [训练与推理说明](docs/learning.md#openwamsmolvlafastwam-和-sla)。
 
 ```bash
 python tools/learning.py train --config config/train/act.yaml

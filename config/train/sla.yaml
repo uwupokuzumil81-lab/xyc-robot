@@ -1,0 +1,16 @@
+policy: sla
+dataset: data/datasets/xyc/three_cube_stack_language_v1
+output_dir: outputs/train/sla
+cameras: [forward, chest, wrist_left, wrist_right]
+model:
+  pretrained: ./data/weights/pretrained/sla-pytorch
+  gradient_checkpointing: true
+  n_action_steps: 10
+steps: 10000
+batch_size: 1
+learning_rate: 0.000025
+backbone_learning_rate: 0.000025
+grad_clip_norm: 1.0
+save_every: 1000
+eval_every: 1000
+device: cuda

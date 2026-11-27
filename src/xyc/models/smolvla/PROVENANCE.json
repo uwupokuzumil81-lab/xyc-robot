@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/AlohaMini/Alohamini_software",
+  "revision": "cc2396005be26d2bf42084feb5cdf52c58c0d0c1",
+  "path": "src/alohamini/policies/smolvla",
+  "license": "Apache-2.0",
+  "upstream": "https://github.com/huggingface/lerobot",
+  "checkpoint": "https://huggingface.co/lerobot/smolvla_base",
+  "checkpoint_revision": "5e8d12a6e2975b0e5e5fce7c8caf47c371d257b6"
+}

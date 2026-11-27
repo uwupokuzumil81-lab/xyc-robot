@@ -14,7 +14,7 @@ def live_observation_batch(observation, schema):
     """Produce the same raw one-sample RGB/state/task batch as offline data."""
     state, images = observation.get('state'), observation.get('images')
     if (not isinstance(state, (tuple, list)) or len(state) != len(schema.state_names)
-            or not isinstance(images, dict) or set(images) != set(schema.cameras)):
+            or not isinstance(images, dict) or not set(schema.cameras).issubset(images)):
         raise ValueError('Live observation does not match the checkpoint schema')
     batch = {OBS_STATE: torch.tensor([state], dtype=torch.float32)}
     for name in schema.cameras:

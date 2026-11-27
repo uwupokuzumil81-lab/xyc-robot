@@ -1,0 +1,17 @@
+policy: fastwam
+dataset: data/datasets/xyc/three_cube_stack_language_v1
+output_dir: outputs/train/fastwam
+cameras: [forward, wrist_left]
+model:
+  pretrained: data/weights/pretrained/fastwam/model.safetensors
+  vae_model_id: data/weights/pretrained/wan22-diffusers
+  text_encoder_model_id: data/weights/pretrained/wan22-diffusers
+  tokenizer_model_id: data/weights/pretrained/umt5-xxl
+  n_action_steps: 10
+steps: 10000
+batch_size: 1
+learning_rate: 0.0001
+grad_clip_norm: 1.0
+save_every: 1000
+eval_every: 1000
+device: cuda
