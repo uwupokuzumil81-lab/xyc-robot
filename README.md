@@ -8,12 +8,25 @@ Linux 电脑用一个 `xyc` Conda 环境运行遥操、采集、训练和仿真�
 
 ## 实机演示
 
-| 七巧板 | 地面物品拾取 | 白板操作 |
-| --- | --- | --- |
-| **π0.5 + RLToken** | **OpenWAM** | **OpenWAM** |
-| [![七巧板演示](docs/demos/pi05-rltoken-tangram.jpg)](docs/demos/pi05-rltoken-tangram.mp4) | [![地面物品拾取演示](docs/demos/openwam-floor-pickup.jpg)](docs/demos/openwam-floor-pickup.mp4) | [![白板操作演示](docs/demos/openwam-whiteboard.jpg)](docs/demos/openwam-whiteboard.mp4) |
+三段实机演示均已去掉音轨。OpenWAM 是后续计划接入 XYC 的算法。
 
-点击封面查看对应的静音视频。OpenWAM 是后续计划接入 XYC 的算法。
+### 七巧板 · π0.5 + RLToken
+
+https://github.com/user-attachments/assets/2662d24a-6df3-4e63-a0ef-a06fdcb88587
+
+[下载 MP4](docs/demos/pi05-rltoken-tangram.mp4?raw=true)
+
+### 地面物品拾取 · OpenWAM
+
+https://github.com/user-attachments/assets/9c7c6cf8-c841-46da-83af-ce411b5e1378
+
+[下载 MP4](docs/demos/openwam-floor-pickup.mp4?raw=true)
+
+### 白板操作 · OpenWAM
+
+https://github.com/user-attachments/assets/ea13f092-2b26-4c18-8ae8-d22315dc2c55
+
+[下载 MP4](docs/demos/openwam-whiteboard.mp4?raw=true)
 
 ## 代码结构
 
