@@ -59,16 +59,13 @@ ACT 和 π0.5 的运行环境都无需安装 LeRobot 包。π0.5 使用 PyTorch 
 升降和底盘动作固定以 `[-1, 1]` 归一化，保留原有三值标签。动作专家内部宽度为 32，输出为 `50 × 18`，
 回合末尾补帧及第 19–32 列不参与损失。执行阶段的关节限位、底盘三值映射及升降保护由公共运行时和控制器处理。
 
-在 GPU 电脑上使用 Python 3.12 的独立环境。
+在 Linux 电脑上使用已按 [Linux 安装步骤](linux.md#环境) 配好的 `xyc`。
 在 Hugging Face 上接受 [PaliGemma tokenizer](https://huggingface.co/google/paligemma-3b-pt-224) 的访问条件，然后登录。训练和重载权重均使用此 tokenizer 的本机缓存。
 
 ```bash
 source ~/miniforge3/etc/profile.d/conda.sh
-conda create -n xyc-pi05 python=3.12 pip -y
-conda activate xyc-pi05
+conda activate xyc
 cd ~/Projects/blue_block_to_brown_bowl
-python -m pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu128
-python -m pip install -e 'code[pi05]'
 hf auth login
 
 python code/tools/learning.py train --config code/config/train/pi05.yaml \
@@ -77,6 +74,22 @@ python code/tools/learning.py train --config code/config/train/pi05.yaml \
 ```
 
 默认从 [LeRobot 的 π0.5 基座](https://huggingface.co/lerobot/pi05_base) 加载 PyTorch 权重，微调视觉编码器、VLM 和动作专家。
+
+#### FSDP2 与 BF16
+
+公共训练器支持 `strategy: single` 和 `strategy: fsdp2`。FSDP2 用 `torchrun` 启动，每个进程绑定一张 CUDA 卡。选择 `precision: bfloat16` 时启用 BF16 计算，FSDP2 用 FP32 归约梯度，π0.5 保留 FP32 主参数和 AdamW 状态。
+
+`batch_size` 是每张卡每个微批的样本数。有效全局 batch 为卡数乘以 `batch_size` 再乘以 `gradient_accumulation_steps`。指定 `epochs` 后，每轮重新打乱训练样本并完整遍历，尾批会处理剩余样本。按 `steps` 限定更新次数时，可通过 `epoch_sampling: true` 保留这种采样顺序。
+
+`config/train/pi05_fsdp2.yaml` 给三色叠放数据配置了四卡 BF16 全参微调、10,000 步、全局 batch 32 和峰值学习率 0.00005，每 5,000 步验证并保存。
+
+```bash
+CUDA_VISIBLE_DEVICES=0,1,2,3 torchrun --standalone --nproc-per-node=4 \
+  tools/learning.py train --config config/train/pi05_fsdp2.yaml
+tail -f outputs/train/pi05_stack_fsdp2/metrics.jsonl
+```
+
+可以在配置的 `model.pretrained` 中填本地权重目录。把 `XYC_PI05_TOKENIZER` 指向本地 PaliGemma tokenizer 目录即可离线加载 tokenizer。FSDP2 保存的模型仍可用公共推理入口读取。续训时沿用原策略和卡数，并传 `--resume`。
 第一次加载需下载约 14.5 GB。训练参数在 `config/train/pi05.yaml`。这个配置以 batch 1、10000 步为起点，正式续训使用公共 `--resume`。
 全参训练需要显存明显高于本机 8 GB。基座损坏、权重缺失或者张量形状不匹配时训练会报错。
 π0.5 验证使用独立生成的固定去噪初始噪声。同一组验证样本的分数可用于比较各次 checkpoint，验证过程不推进训练随机数。
@@ -96,9 +109,9 @@ python code/tools/learning.py deploy --checkpoint "$PWD/weights/pi05/run_001" \
 后台预测报错、旧块耗尽且新块未就绪，或动作块超出自身预测时域时，走现有安全停车。每条命令
 仍校验新鲜反馈和 250 ms 的有效期。RTC 使用现有 π0.5 checkpoint 的推理时引导，可用 `--strategy sync_chunk` 选择同步方式。
 
-## 安装和启动
+## 云 GPU 安装和启动
 
-推荐在云GPU上单独创建环境，不要装进树莓派 `xyc`：
+以下是只运行模型的云 GPU 安装示例。Linux 电脑端直接使用上面的统一环境：
 
 ```bash
 conda create -n xyc_act python=3.10 -y

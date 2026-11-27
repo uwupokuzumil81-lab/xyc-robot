@@ -3,7 +3,7 @@
 import math
 import unittest
 
-from xyc_hardware.base_kinematics import OmniGeometry
+from xyc.robot.base_kinematics import OmniGeometry
 
 
 class TestOmniGeometry(unittest.TestCase):

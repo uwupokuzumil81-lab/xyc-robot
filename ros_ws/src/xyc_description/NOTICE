@@ -1,0 +1,8 @@
+AlohaMini 2 Pro robot description and meshes
+
+Source: https://github.com/AlohaMini/alohamini-framework/tree/d1eb7fd398051f473f94048df2f5b63e95400550/models/alohamini2pro
+License: Apache-2.0
+
+The upstream description attributes these assets to the alohamini_description
+package in alohamini_ros2 (source commit 8bd733cef109156ad5e2efe3890d154afdf94b39).
+This package includes the upstream physical URDF and its referenced meshes.

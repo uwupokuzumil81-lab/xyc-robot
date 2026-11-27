@@ -66,21 +66,21 @@ export XYC_ROBOT_CONFIG=/绝对路径/robot.yaml
 
 ## 安装与构建
 
-电脑在项目根目录执行，不需要 ROS：
+Linux 电脑使用一个 `xyc` Conda 环境运行遥操、采集、回放、ACT、π0.5 和 Gazebo。安装和构建步骤见 [Linux 电脑安装](docs/linux.md#环境)。
+
+Windows 电脑只用遥操、采集和回放时，在项目根目录安装：
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-模型环境额外安装 GPU 对应的 PyTorch，再安装 `python -m pip install -e '.[act]'`。依赖版本统一声明在 `pyproject.toml`；ROS 环境和训练环境分别创建，避免替换 ROS 的 OpenCV 依赖。
-
-树莓派使用 `environment.yml` 创建 `xyc` 环境后，在完整项目目录运行：
+树莓派使用 `environment.yml` 在本机创建 `xyc`，在完整项目目录构建实机功能包：
 
 ```bash
 conda activate xyc
 python -m pip install --no-deps -e .
 cd ros_ws
-colcon build --symlink-install
+colcon build --symlink-install --packages-skip xyc_description xyc_gazebo
 source install/local_setup.bash
 ```
 
@@ -184,10 +184,10 @@ ros2 run xyc_hardware calibrate_arm --arm left --check
 ## 开发验证
 
 ```bash
-# 训练环境；使用临时数据和模拟输入，不打开设备
+# 在电脑端 xyc 环境运行，使用临时数据和模拟输入
 python -m pytest tests/learning -q
-# ROS 环境加载工作空间后
-python -m pytest ros_ws/src -q
+# 激活同一环境并加载 ROS 工作空间
+python -m pytest ros_ws/src src/xyc_sim/gazebo/test -q
 ```
 
 ROS 联调使用模拟驱动及隔离域：双臂协调器、底盘/升降和相机为181，回放为183，录制为184；设置 `XYC_ISOLATED_TEST=1` 和 `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`，分别执行对应测试文件。测试域不与实机节点混用。

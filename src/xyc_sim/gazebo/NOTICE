@@ -1,0 +1,8 @@
+AlohaMini collision mesh conversion
+
+Source: https://github.com/AlohaMini/alohamini-framework/tree/d1eb7fd398051f473f94048df2f5b63e95400550/simulation/gazebo
+License: Apache-2.0
+
+collision_mesh.py comes from the upstream simulation package.
+The tabletop scene, props, XYC launch, and ROS bridge configuration are
+supplied by this package.

@@ -1,0 +1,196 @@
+<?xml version="1.0"?>
+<sdf version="1.8">
+  <model name="brown_bowl">
+    <static>true</static>
+    <link name="body">
+      <visual name="ceramic">
+        <geometry>
+          <mesh>
+            <uri>model://brown_bowl/meshes/bowl_visual.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.24 0.12 0.06 1</ambient>
+          <diffuse>0.43 0.23 0.12 1</diffuse>
+          <specular>0.10 0.08 0.06 1</specular>
+          <pbr>
+            <metal>
+              <roughness>0.50</roughness>
+              <metalness>0</metalness>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+      <!--The flat floor joins 20 convex wall sections, leaving the rim open.-->
+      <collision name="bottom">
+        <pose>0 0 0.006 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.052</radius>
+            <length>0.012</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="wall_00">
+        <pose>0 0 0 0 0 0.0000000000</pose>
+        <geometry>
+          <mesh>
+            <uri>model://brown_bowl/meshes/wall_segment.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name="wall_01">
+        <pose>0 0 0 0 0 0.3141592654</pose>
+        <geometry>
+          <mesh>
+            <uri>model://brown_bowl/meshes/wall_segment.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name="wall_02">
+        <pose>0 0 0 0 0 0.6283185307</pose>
+        <geometry>
+          <mesh>
+            <uri>model://brown_bowl/meshes/wall_segment.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name="wall_03">
+        <pose>0 0 0 0 0 0.9424777961</pose>
+        <geometry>
+          <mesh>
+            <uri>model://brown_bowl/meshes/wall_segment.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name="wall_04">
+        <pose>0 0 0 0 0 1.2566370614</pose>
+        <geometry>
+          <mesh>
+            <uri>model://brown_bowl/meshes/wall_segment.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name="wall_05">
+        <pose>0 0 0 0 0 1.5707963268</pose>
+        <geometry>
+          <mesh>
+            <uri>model://brown_bowl/meshes/wall_segment.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name="wall_06">
+        <pose>0 0 0 0 0 1.8849555922</pose>
+        <geometry>
+          <mesh>
+            <uri>model://brown_bowl/meshes/wall_segment.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name="wall_07">
+        <pose>0 0 0 0 0 2.1991148575</pose>
+        <geometry>
+          <mesh>
+            <uri>model://brown_bowl/meshes/wall_segment.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name="wall_08">
+        <pose>0 0 0 0 0 2.5132741229</pose>
+        <geometry>
+          <mesh>
+            <uri>model://brown_bowl/meshes/wall_segment.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name="wall_09">
+        <pose>0 0 0 0 0 2.8274333882</pose>
+        <geometry>
+          <mesh>
+            <uri>model://brown_bowl/meshes/wall_segment.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name="wall_10">
+        <pose>0 0 0 0 0 3.1415926536</pose>
+        <geometry>
+          <mesh>
+            <uri>model://brown_bowl/meshes/wall_segment.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name="wall_11">
+        <pose>0 0 0 0 0 3.4557519189</pose>
+        <geometry>
+          <mesh>
+            <uri>model://brown_bowl/meshes/wall_segment.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name="wall_12">
+        <pose>0 0 0 0 0 3.7699111843</pose>
+        <geometry>
+          <mesh>
+            <uri>model://brown_bowl/meshes/wall_segment.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name="wall_13">
+        <pose>0 0 0 0 0 4.0840704497</pose>
+        <geometry>
+          <mesh>
+            <uri>model://brown_bowl/meshes/wall_segment.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name="wall_14">
+        <pose>0 0 0 0 0 4.3982297150</pose>
+        <geometry>
+          <mesh>
+            <uri>model://brown_bowl/meshes/wall_segment.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name="wall_15">
+        <pose>0 0 0 0 0 4.7123889804</pose>
+        <geometry>
+          <mesh>
+            <uri>model://brown_bowl/meshes/wall_segment.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name="wall_16">
+        <pose>0 0 0 0 0 5.0265482457</pose>
+        <geometry>
+          <mesh>
+            <uri>model://brown_bowl/meshes/wall_segment.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name="wall_17">
+        <pose>0 0 0 0 0 5.3407075111</pose>
+        <geometry>
+          <mesh>
+            <uri>model://brown_bowl/meshes/wall_segment.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name="wall_18">
+        <pose>0 0 0 0 0 5.6548667765</pose>
+        <geometry>
+          <mesh>
+            <uri>model://brown_bowl/meshes/wall_segment.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name="wall_19">
+        <pose>0 0 0 0 0 5.9690260418</pose>
+        <geometry>
+          <mesh>
+            <uri>model://brown_bowl/meshes/wall_segment.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+  </model>
+</sdf>

@@ -204,6 +204,33 @@ def test_prefetch_resume_cursor_and_config_guards(dataset_root, tmp_path):
         validate_resume(replace(config, learning_rate=.01), config.to_dict())
 
 
+def test_epoch_sampler_covers_every_sample_and_resumes_without_padding_contributions():
+    samplers = [
+        StepBatches(9, 2, 0, 2, 42, rank=rank, world_size=4, accumulation=2, epoch_sampling=True)
+        for rank in range(4)
+    ]
+    for rank, sampler in enumerate(samplers):
+        assert len(sampler) == 4
+        assert list(sampler)[2:] == list(
+            StepBatches(9, 2, 1, 2, 42, rank=rank, world_size=4, accumulation=2, epoch_sampling=True)
+        )
+    batches = [list(sampler) for sampler in samplers]
+    for offset in (0, 2):
+        examples = [index for sampler, rank_batches in zip(samplers, batches, strict=True)
+                    for size, local in zip((8, 1), rank_batches[offset:offset + 2], strict=True)
+                    for index in local[:sampler.local_size(size)]]
+        assert sorted(examples) == list(range(9))
+
+
+def test_step_limit_can_keep_epoch_sampling(dataset_root, tmp_path):
+    config = replace(config_for(dataset_root, tmp_path / 'run', steps=3),
+                     batch_size=3, epoch_sampling=True)
+    result = train(config, progress=lambda _: None)
+    assert result['step'] == 3
+    records = [json.loads(line) for line in (Path(config.output_dir) / 'metrics.jsonl').read_text().splitlines()]
+    assert [record['epoch'] for record in records] == [1, 1, 2]
+
+
 def test_configuration_and_imports_are_local():
     import sys
     from xyc.models.act.modeling_act import ACTPolicy

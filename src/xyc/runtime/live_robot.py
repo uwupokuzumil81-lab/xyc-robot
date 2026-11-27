@@ -8,7 +8,7 @@ import time
 from urllib.request import Request, urlopen
 
 from xyc.contracts import ACTION_NAMES, ACTION_UNITS, STATE_NAMES, STATE_UNITS
-from xyc.observation import CAMERAS, ObservationBuffer
+from xyc.observation import ObservationBuffer
 from xyc.transport.motion import MotionClient, PROTOCOL
 from .policy_executor import CommandResult
 
@@ -154,15 +154,6 @@ class LiveObservationClient:
             if aligned is not None:
                 if list(aligned.calibration_ids) != self.calibration_ids:
                     raise ValueError('Aligned observation calibration differs from the checkpoint')
-                return {
-                    'state': list(aligned.state),
-                    'images': {name: frame.jpeg for name, frame in zip(CAMERAS, aligned.images)},
-                    'source_time_ns': aligned.stamp_ns, 'source_clock': 'robot_ros',
-                    'camera_stamps_ns': [frame.stamp_ns for frame in aligned.images],
-                    'state_stamps_ns': list(aligned.state_stamps_ns),
-                    'calibration_ids': list(aligned.calibration_ids), 'sessions': list(aligned.sessions),
-                    'camera_skew_s': aligned.camera_skew_s,
-                    'observation_age_at_pairing_s': (now_ns - aligned.stamp_ns) / 1e9,
-                    'observation_fetch_s': time.monotonic() - started,
-                }
+                return aligned.live_sample(source_clock='robot_ros', now_ns=now_ns,
+                                           elapsed_s=time.monotonic() - started)
         raise TimeoutError('Live observation alignment failed: ' + self.buffer.reason)

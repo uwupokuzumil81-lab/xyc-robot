@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 from types import SimpleNamespace
 
-from xyc_hardware.base_kinematics import OmniGeometry
+from xyc.robot.base_kinematics import OmniGeometry
 from xyc_hardware.chassis_control import (
     AXIS_IDS, HOMING_SPEED_M_S, ChassisControl, ChassisDriver, ChassisNotReady, ChassisRos, mobile_message,
 )

@@ -12,7 +12,7 @@ import shutil
 from uuid import uuid4
 
 import torch
-from safetensors.torch import load_model, save_model
+from safetensors.torch import load_model, save_file, save_model
 
 from xyc.contracts import PolicySchema
 from .registry import make_policy, policy_adapter
@@ -88,7 +88,7 @@ def refresh_checkpoint_indexes(root, validation_spec=None):
         (root / 'best_checkpoint.json').unlink(missing_ok=True)
 
 
-def save_checkpoint(output_dir, adapter, manifest, training_state):
+def save_checkpoint(output_dir, adapter, manifest, training_state, *, model_state=None):
     root = Path(output_dir).resolve()
     target = root / f'checkpoint-{manifest["step"]:08d}'
     if target.exists():
@@ -97,7 +97,10 @@ def save_checkpoint(output_dir, adapter, manifest, training_state):
     stage.mkdir()
     try:
         weights = stage / 'model.safetensors'
-        save_model(adapter, str(weights))
+        if model_state is None:
+            save_model(adapter, str(weights))
+        else:
+            save_file(model_state, str(weights))
         torch.save(training_state, stage / 'training.pt')
         result = {**manifest, 'format': FORMAT,
                   'created_at_utc': datetime.now(timezone.utc).isoformat(),

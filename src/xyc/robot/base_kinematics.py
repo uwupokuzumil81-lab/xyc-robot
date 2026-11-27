@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Three-wheel body/wheel conversion only; it never accesses hardware.
+"""Three-wheel body/wheel conversion shared by simulation and hardware.
 
 Wheel geometry, mounting angles and signs are REQUIRED inputs. Nothing in this
 module selects robot-specific dimensions or sends velocity commands.

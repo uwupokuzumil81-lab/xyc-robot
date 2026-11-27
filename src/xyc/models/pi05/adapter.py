@@ -77,6 +77,26 @@ class PI05Adapter(nn.Module):
         loss = losses.masked_fill(~valid.unsqueeze(-1), 0.).sum() / (valid.sum() * losses.shape[-1])
         return loss, {'flow_loss': float(loss.detach())}
 
+    @staticmethod
+    def loss_weight(batch):
+        return (~batch['action_is_pad']).sum().item()
+
+    @staticmethod
+    def fsdp2_options(options):
+        # Keep master parameters in FP32. The shared FSDP policy casts for compute.
+        return {**options, 'dtype': 'float32'}
+
+    def shard_submodules(self, shard):
+        model = self.policy.model.paligemma_with_expert
+        shard(model.paligemma.model.vision_tower)
+        for decoder in (model.paligemma.model.language_model, model.gemma_expert.model):
+            for layer in decoder.layers:
+                # Joint attention calls projections directly, bypassing decoder-layer forward.
+                attention = layer.self_attn
+                shard([attention.q_proj, attention.k_proj, attention.v_proj])
+                shard(attention.o_proj)
+                shard(layer.mlp)
+
     @torch.no_grad()
     def predict_chunk(self, batch):
         self.eval()

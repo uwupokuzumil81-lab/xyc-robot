@@ -122,6 +122,28 @@ class TestAlignment(unittest.TestCase):
         buffer.add_camera('wrist_right', 1_070_000_000, b'jpeg')
         self.assertIsNone(buffer.pick(1_080_000_000))
 
+    def test_exact_camera_group_stays_bound_to_the_observation_used_to_send(self):
+        buffer = CaptureBuffer(camera_skew_ns=0)
+        first = 1_000_000_000
+        for name in CAMERAS[:-1]:
+            buffer.add_camera(name, first, b'jpeg')
+        buffer.add_camera(CAMERAS[-1], first + 1_000_000, b'jpeg')
+        self.assertIsNone(buffer.match(first + 1_000_000))
+        stamp = first + 33_000_000
+        for name in CAMERAS:
+            buffer.add_camera(name, stamp, b'jpeg')
+        for side in ('left', 'right'):
+            buffer.add_arm(side, arm(side, stamp - 3_000_000))
+        observation = buffer.match(stamp)
+        self.assertEqual([frame.stamp_ns for frame in observation.images], [stamp] * 4)
+        for side in ('left', 'right'):
+            buffer.add_arm(side, arm(side, stamp + 1_000_000))
+        for kind in ('arms', 'mobile'):
+            buffer.add_command(command(kind, stamp, 1))
+        capture = buffer.pick(stamp + 2_000_000, observation=observation)
+        self.assertEqual(capture.state_stamps_ns, (stamp - 3_000_000,) * 18)
+        self.assertIsNone(buffer.pick(stamp + 2_000_000))
+
     def test_invalid_control_and_session_change_are_not_recorded(self):
         buffer = self.ready()
         buffer.arms['left'][1]['valid'] = False

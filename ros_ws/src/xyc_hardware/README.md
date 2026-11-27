@@ -59,7 +59,7 @@ hardware enable failures are reported without repeating the enable writes.
 | `xyc.teleop.mapping` | Following target calculation and source validation |
 | `teleop_nodes.py` | Leader receiver and ROS following controller |
 | `chassis_bridge.py` | PC keyboard intent to ROS topics; no local keyboard UI |
-| `base_kinematics.py` | Three-wheel velocity conversion |
+| [`xyc.robot.base_kinematics`](../../../src/xyc/robot/base_kinematics.py) | Three-wheel velocity conversion shared with Gazebo |
 | `lift_tracking.py` | Multi-turn encoder tracking and lift height conversion |
 | `chassis_control.py` | Base/lift speed-mode control, homing and watchdogs |
 | `src/xyc/contracts.py` | Shared action/state names, units, strict command validation and fixed velocity mapping |

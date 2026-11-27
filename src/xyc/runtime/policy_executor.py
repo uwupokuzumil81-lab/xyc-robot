@@ -89,7 +89,7 @@ class PolicyExecutor:
         if result is None:
             if record:
                 self.runner.record_execution(sent_action=None, accepted=False, command_id=str(self.sequence),
-                                             message='Model action cancelled before TCP send')
+                                             message='Model action cancelled before dispatch')
             return None
         if not isinstance(result, CommandResult):
             raise TypeError('Command sink must return CommandResult')

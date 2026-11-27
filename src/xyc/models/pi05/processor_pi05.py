@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Local π0.5 preprocessing adapted from LeRobot v0.5.1. See PROVENANCE.json."""
 
+import os
+
 import numpy as np
 import torch
 import torch.nn.functional as F
@@ -86,12 +88,13 @@ class PI05Processor:
 
         self.config, self.schema = config, schema
         self.ranges = _quantile_ranges(statistics, schema)
+        tokenizer_source = os.environ.get('XYC_PI05_TOKENIZER', TOKENIZER_SOURCE)
         try:
             self.tokenizer = (_smoke_tokenizer() if config.smoke else
-                              AutoTokenizer.from_pretrained(TOKENIZER_SOURCE))
+                              AutoTokenizer.from_pretrained(tokenizer_source))
         except OSError as exc:
             raise ValueError('Unable to load the PaliGemma tokenizer. Request access to '
-                             f'{TOKENIZER_SOURCE} and run hf auth login, or use its local Hub cache.') from exc
+                             f'{tokenizer_source}. Use HF authentication or set XYC_PI05_TOKENIZER to a local directory.') from exc
 
     def _normalize(self, key, value):
         lower, span = self.ranges[key]

@@ -1,11 +1,16 @@
 """Exercise vendored π0.5 through its offline smoke architecture."""
 
 import json
+import os
+from pathlib import Path
+import subprocess
+import sys
 
 import cv2
 import numpy as np
 import pytest
 import torch
+import yaml
 from torch.utils.data import default_collate
 
 from test_act_integration import dataset_root
@@ -45,6 +50,42 @@ def test_pi05_train_restore_and_predict(dataset_root, tmp_path, tiny_pi05, dtype
     prediction = predict_dataset(result['checkpoint'], dataset_root, frames=2, record=False)
     assert prediction['shape'] == [4, 18]
     assert prediction['replayed_frames'] == 2
+
+
+@pytest.mark.skipif(torch.cuda.device_count() < 2, reason='Requires two or more visible CUDA devices')
+@pytest.mark.parametrize('policy_name', ('act', 'pi05'))
+def test_fsdp2_bf16_epoch_resume_exports_standard_checkpoint(dataset_root, tmp_path, policy_name):
+    world_size = min(4, torch.cuda.device_count())
+    project = Path(__file__).resolve().parents[2]
+    options = policy_adapter(policy_name).training_options({}, smoke=True)
+    config = TrainConfig(str(dataset_root), str(tmp_path / 'run'), policy=policy_name, model=options,
+                         strategy='fsdp2', precision='bfloat16', epochs=2, batch_size=1,
+                         gradient_accumulation_steps=3, save_every=1, eval_every=1, log_every=1,
+                         eval_batches=1, train_episodes=[0], validation_episodes=[1], cpu_threads=1, num_workers=1)
+    config_path = tmp_path / 'train.yaml'
+    config_path.write_text(yaml.safe_dump(config.to_dict()))
+    command = [sys.executable, '-m', 'torch.distributed.run', '--standalone',
+               '--nproc-per-node', str(world_size), str(project / 'tools/learning.py'),
+               'train', '--config', str(config_path)]
+    env = {**os.environ, 'HF_HUB_OFFLINE': '1', 'TRANSFORMERS_OFFLINE': '1', 'OMP_NUM_THREADS': '1'}
+    run = Path(config.output_dir)
+
+    def launch(*args):
+        process = subprocess.run([*command, *args], env=env, cwd=project, capture_output=True, text=True,
+                                 timeout=180)
+        assert process.returncode == 0, process.stdout + process.stderr
+
+    launch()
+    resumed = tmp_path / 'resumed'
+    launch('--output', str(resumed), '--resume', str(run / 'checkpoint-00000001'))
+    rows = [json.loads(line) for line in (run / 'metrics.jsonl').read_text().splitlines()]
+    assert [row['epoch'] for row in rows] == [1, 2]
+    left, manifest, _ = load_checkpoint(run)
+    right, _, _ = load_checkpoint(resumed)
+    assert manifest['world_size'] == world_size and manifest['global_batch_size'] == world_size * 3
+    for name, value in left.state_dict().items():
+        torch.testing.assert_close(value, right.state_dict()[name], rtol=0, atol=0)
+    assert predict_dataset(resumed, dataset_root, record=False)['shape'] == [4, 18]
 
 
 def test_pi05_masked_flow_and_live_preprocessing(dataset_root, tiny_pi05, monkeypatch):

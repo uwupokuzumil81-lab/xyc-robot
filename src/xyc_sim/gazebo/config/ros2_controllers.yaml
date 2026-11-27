@@ -1,0 +1,78 @@
+/sim/controller_manager:
+  ros__parameters:
+    update_rate: 100
+    enforce_command_limits: true
+    left_arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+    right_arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+    left_gripper_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+    right_gripper_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+    lift_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+    base_controller:
+      type: forward_command_controller/ForwardCommandController
+
+/sim/left_arm_controller:
+  ros__parameters:
+    joints: [left_shoulder_pan, left_shoulder_lift, left_elbow_flex,
+             left_wrist_flex, left_wrist_yaw_joint, left_wrist_roll]
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+    constraints:
+      goal_time: 1.0
+      left_shoulder_pan: {goal: 0.02}
+      left_shoulder_lift: {goal: 0.02}
+      left_elbow_flex: {goal: 0.02}
+      left_wrist_flex: {goal: 0.02}
+      left_wrist_yaw_joint: {goal: 0.02}
+      left_wrist_roll: {goal: 0.02}
+
+/sim/right_arm_controller:
+  ros__parameters:
+    joints: [right_shoulder_pan, right_shoulder_lift, right_elbow_flex,
+             right_wrist_flex, right_wrist_yaw_joint, right_wrist_roll]
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+    constraints:
+      goal_time: 1.0
+      right_shoulder_pan: {goal: 0.02}
+      right_shoulder_lift: {goal: 0.02}
+      right_elbow_flex: {goal: 0.02}
+      right_wrist_flex: {goal: 0.02}
+      right_wrist_yaw_joint: {goal: 0.02}
+      right_wrist_roll: {goal: 0.02}
+
+/sim/left_gripper_controller:
+  ros__parameters:
+    joints: [left_gripper]
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+    constraints:
+      goal_time: 1.0
+      left_gripper: {goal: 0.02}
+
+/sim/right_gripper_controller:
+  ros__parameters:
+    joints: [right_gripper]
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+    constraints:
+      goal_time: 1.0
+      right_gripper: {goal: 0.02}
+
+/sim/lift_controller:
+  ros__parameters:
+    joints: [vertical_move]
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+    constraints:
+      goal_time: 1.0
+      vertical_move: {goal: 0.002}
+
+/sim/base_controller:
+  ros__parameters:
+    joints: [base_slide_x, base_slide_y, base_heading, wheel1_joint, wheel2_joint, wheel3_joint]
+    interface_name: velocity

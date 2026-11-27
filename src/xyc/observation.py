@@ -37,6 +37,19 @@ class AlignedObservation:
     arm_batch_stamps_ns: tuple = ()
     mobile_batch_stamp_ns: int = 0
 
+    def live_sample(self, *, source_clock, now_ns, elapsed_s):
+        return {
+            'state': list(self.state),
+            'images': {name: frame.jpeg for name, frame in zip(CAMERAS, self.images, strict=True)},
+            'source_time_ns': self.stamp_ns, 'source_clock': source_clock,
+            'camera_stamps_ns': [frame.stamp_ns for frame in self.images],
+            'state_stamps_ns': list(self.state_stamps_ns),
+            'calibration_ids': list(self.calibration_ids), 'sessions': list(self.sessions),
+            'camera_skew_s': self.camera_skew_s,
+            'observation_age_at_pairing_s': (now_ns - self.stamp_ns) / 1e9,
+            'observation_fetch_s': elapsed_s,
+        }
+
 
 def finite_vector(values, size):
     return (isinstance(values, (tuple, list)) and len(values) == size
@@ -46,8 +59,9 @@ def finite_vector(values, size):
 class ObservationBuffer:
     """Bounded nearest-time pairing, with explicit consumption of new frames."""
 
-    def __init__(self):
+    def __init__(self, *, camera_skew_ns=MAX_CAMERA_SKEW_NS):
         self.lock = threading.RLock()
+        self.camera_skew_ns = camera_skew_ns
         self.cameras = {name: deque(maxlen=8) for name in CAMERAS}
         self.arms = {side: deque(maxlen=128) for side in ('left', 'right')}
         self.reset(0, 30, 'mobile')
@@ -108,11 +122,11 @@ class ObservationBuffer:
             frames = tuple(min(queues[name], key=lambda f: abs(f.stamp_ns - anchor.stamp_ns))
                            for name in CAMERAS)
             stamps = [f.stamp_ns for f in frames]
-            if max(stamps) - min(stamps) <= MAX_CAMERA_SKEW_NS:
+            if max(stamps) - min(stamps) <= self.camera_skew_ns:
                 chosen = frames
                 break
         if chosen is None:
-            self.reason = '等待采样时刻或四相机时间差小于33.3ms的图像组'
+            self.reason = f'等待采样时刻及四路对齐图像（容差 {self.camera_skew_ns / 1e6:.1f} ms）'
             return None
         stamps = sorted(f.stamp_ns for f in chosen)
         anchor_ns = (stamps[1] + stamps[2]) // 2

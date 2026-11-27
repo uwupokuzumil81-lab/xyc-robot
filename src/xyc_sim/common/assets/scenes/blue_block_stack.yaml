@@ -1,0 +1,8 @@
+world: blue_block_stack.sdf
+randomize:
+  blue_block:
+    xy_jitter_m: [0.009, 0.0095]
+  green_block:
+    xy_jitter_m: [0.009, 0.0085]
+  orange_block:
+    xy_jitter_m: [0.0075, 0.0075]

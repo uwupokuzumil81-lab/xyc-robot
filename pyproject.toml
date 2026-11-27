@@ -14,6 +14,7 @@ data = ["numpy>=1.26,<3", "pyarrow>=17,<24", "av>=14,<17", "opencv-python>=4.9,<
 teleop = ["pyserial>=3.5,<4"]
 recording = ["xyc-robot[data]", "pandas>=2.2,<3"]
 replay = ["xyc-robot[data]"]
+mujoco = ["xyc-robot[recording]", "mujoco==4.0.1"]
 act = ["xyc-robot[data,teleop]", "torch==2.7.1", "torchvision==0.22.1",
        "einops==0.8.1", "safetensors>=0.4,<1"]
 pi05 = ["xyc-robot[data,teleop]", "torch==2.7.1", "torchvision==0.22.1",
@@ -33,3 +34,8 @@ where = ["src"]
 "xyc.models.pi05" = ["LICENSE", "PROVENANCE.json"]
 
 "xyc.robot" = ["profile.yaml"]
+"xyc_sim.common" = [
+    "assets/scenes/*.yaml", "assets/worlds/*.sdf", "assets/models/*/*.sdf",
+    "assets/models/*/*.config", "assets/models/*/meshes/*.stl",
+]
+"xyc_sim.gazebo" = ["LICENSE", "NOTICE"]

@@ -20,7 +20,7 @@ from xyc_hardware.motor_safety import (
     CurrentProtection, FEEDBACK_LOSS_GRACE_S,
     MOTOR_TEMPERATURE_LIMIT_C, confirm_temperature,
 )
-from xyc_hardware.base_kinematics import OmniGeometry
+from xyc.robot.base_kinematics import OmniGeometry
 from xyc.robot.feetech import decode_feedback
 from xyc_hardware.lift_tracking import LiftGeometry, LiftTracker
 from xyc.contracts import (

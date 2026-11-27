@@ -110,6 +110,8 @@ class LeRobotV3Writer:
         self.lock_fd = None
         self.encode_workers = None
         assets_expected = {**(robot_assets or {}), 'action_semantics': ACTION_SEMANTICS}
+        self.camera_time_semantics = assets_expected.get('camera_time_semantics',
+                                                          'host read completion, not exposure')
         self.root.mkdir(parents=True, exist_ok=True)
         try:
             self.lock_fd = acquire_dataset_lock(self.lock_path)
@@ -461,7 +463,7 @@ class LeRobotV3Writer:
             finally:
                 container.close()
 
-    def save(self, *, interruption=None, transfer_id=None, transfer_sha256=None):
+    def save(self, *, interruption=None, transfer_id=None, transfer_sha256=None, outcome=None):
         if self.committing:
             raise ValueError('Interrupted commit must be recovered before retrying')
         if self.stage is None or len(self.rows) < 2:
@@ -500,7 +502,7 @@ class LeRobotV3Writer:
         quality = {'interruption': interruption,
                    'video_encoding': 'JPEG staging during capture; H264 encoding on save',
                    'video_encode_seconds': video_encode_seconds,
-                   'camera_time_semantics': 'host read completion, not exposure',
+                   'camera_time_semantics': self.camera_time_semantics,
                    'action_semantics': ACTION_SEMANTICS,
                    'min_action_after_observation_s': min(
                        min(row['action.sample_times']) - max(*row['observation.camera_times'],
@@ -515,6 +517,8 @@ class LeRobotV3Writer:
                    'max_sample_gap_s': max(np.diff([r['observation.source_time'] for r in self.rows])).item(),
                    'calibration_ids': list(self.identity[0]), 'control_sessions': list(self.identity[1]),
                    'image_stats': 'RGB 32x32 spatial samples every 10 frames'}
+        if outcome is not None:
+            quality['outcome'] = outcome
         if transfer_id is not None:
             quality.update(transfer_id=transfer_id, cache_sha256=transfer_sha256,
                            episode=episode, frames=length, path=str(self.root))

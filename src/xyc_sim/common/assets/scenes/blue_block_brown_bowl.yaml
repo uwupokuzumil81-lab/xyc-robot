@@ -1,0 +1,5 @@
+world: blue_block_to_brown_bowl.sdf
+randomize:
+  blue_block:
+    xy_jitter_m: [0.015, 0.015]
+    mirror_y: true

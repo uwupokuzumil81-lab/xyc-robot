@@ -4,7 +4,7 @@
 from collections import deque
 from dataclasses import dataclass
 
-from xyc.observation import ObservationBuffer, finite_vector
+from xyc.observation import MAX_CAMERA_SKEW_NS, ObservationBuffer, finite_vector
 from xyc.contracts import checked_mobile_action
 
 
@@ -29,17 +29,18 @@ class Capture:
 
 
 class CaptureBuffer(ObservationBuffer):
-    def __init__(self):
+    def __init__(self, *, camera_skew_ns=MAX_CAMERA_SKEW_NS):
         self.commands = {kind: deque(maxlen=256) for kind in ('arms', 'mobile')}
-        super().__init__()
+        super().__init__(camera_skew_ns=camera_skew_ns)
 
     def reset(self, started_ns, fps, scope):
         super().reset(started_ns, fps, scope)
         self.command_cursors = dict.fromkeys(self.commands, 0)
 
-    def pick(self, now_ns):
+    def pick(self, now_ns, *, observation=None):
         with self.lock:
-            return self._pick(now_ns)
+            observation = self.match(now_ns) if observation is None else observation
+            return self._pick(observation, now_ns) if observation is not None else None
 
     def add_command(self, event):
         kind = event.get('kind')
@@ -64,10 +65,7 @@ class CaptureBuffer(ObservationBuffer):
                      and observation_end <= event['generated_ns'] <= observation_end + 100_000_000
                      and event['accepted_ns'] <= now_ns), None)
 
-    def _pick(self, now_ns):
-        observation = self.match(now_ns)
-        if observation is None:
-            return None
+    def _pick(self, observation, now_ns):
         chosen, anchor_ns = observation.images, observation.stamp_ns
         states, state_times = observation.state, observation.state_stamps_ns
         ids, sessions = list(observation.calibration_ids), list(observation.sessions)
